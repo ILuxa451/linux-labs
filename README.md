@@ -212,3 +212,15 @@
 *   Игнорирование `endpoint_url` из `~/.aws/config` в версии `aws-cli 1.22` (решено явной передачей `--endpoint-url https://yandexcloud.net`).
 *   Ошибка валидации `Unknown parameter "Id"` при применении `lifecycle.json` в `botocore` (решено исправлением регистра ключа на `"ID"`).
 *   Ошибка `Permission denied` при чтении файла метрик `restic.prom` пользователем `prometheus` (решено добавлением `chmod 0644` в скрипт бэкапа).
+
+### [Lab 16 — Аварийное восстановление (Disaster Recovery), PITR и тестирование бэкапов](./16-disaster-recovery/)
+
+*   Практическая отработка гранулярного восстановления конфигураций из облачного S3 (`restic restore`, `restic mount`) и локального репозитория (`borg extract`, `borg mount`).
+*   Восстановление баз данных PostgreSQL: точечное восстановление удалённой таблицы (`pg_restore --table`) и физическое восстановление на момент времени до ошибочного запроса (**PITR** с использованием `pg_basebackup -X fetch` и WAL-архивации).
+*   Моделирование реконструкции Linux-сервера с нуля (`dpkg --get-selections` + восстановление конфигураций и данных из облака) и автоматизация еженедельного тестирования бэкапов с экспортом RTO-метрик в Prometheus.
+*   Разработка полного **[Плана аварийного восстановления (DRP.md)](./16-disaster-recovery/DRP.md)** с таблицей RPO/RTO, матрицей ответственности RACI и чек-листом готовности.
+
+**Разобранные проблемы:** [troubleshooting](./16-disaster-recovery/)
+
+*   Ошибка `node_textfile_scrape_error 1` из-за прав `0750` на родительскую директорию `/var/lib/prometheus` (решено открытием прав на проход `0755` и назначением владельца `node_exporter`).
+*   Ошибка консистентности при откате PostgreSQL PITR (`requested recovery stop point is before consistent recovery point`) — решено добавлением флага `-X fetch` при создании базового бэкапа.

@@ -1,0 +1,63 @@
+---
+- name: Install Restic via apt
+  ansible.builtin.apt:
+    name: restic
+    state: present
+
+- name: Ensure node_exporter textfile directory exists
+  ansible.builtin.file:
+    path: /var/lib/prometheus/node-exporter
+    state: directory
+    owner: node_exporter
+    group: node_exporter
+    mode: '0755'
+
+- name: Initialize Restic repository in Yandex Object Storage
+  ansible.builtin.command: /usr/bin/restic init
+  environment:
+    RESTIC_REPOSITORY: "{{ restic_repo }}"
+    RESTIC_PASSWORD: "{{ restic_password }}"
+    AWS_ACCESS_KEY_ID: "{{ minio_access_key }}"
+    AWS_SECRET_ACCESS_KEY: "{{ minio_secret_key }}"
+  register: restic_init_result
+  failed_when: restic_init_result.rc != 0 and 'already initialized' not in restic_init_result.stderr
+  changed_when: restic_init_result.rc == 0
+
+- name: Deploy backup-to-s3.sh script
+  ansible.builtin.template:
+    src: backup-to-s3.sh.j2
+    dest: /usr/local/bin/backup-to-s3.sh
+    owner: root
+    group: root
+    mode: '0750'
+
+- name: Add Restic S3 backup to cron (03:00 daily)
+  ansible.builtin.cron:
+    name: "Restic S3 Backup"
+    hour: "3"
+    minute: "0"
+    job: "/usr/local/bin/backup-to-s3.sh"
+    user: root
+
+- name: Deploy automated test-file-restore.sh script
+  ansible.builtin.template:
+    src: test-file-restore.sh.j2
+    dest: /usr/local/bin/test-file-restore.sh
+    owner: root
+    group: root
+    mode: '0750'
+
+- name: Add weekly automated restore test to cron (Mondays at 05:00)
+  ansible.builtin.cron:
+    name: "Restic Automated Restore Test"
+    weekday: "1"
+    hour: "5"
+    minute: "0"
+    job: "/usr/local/bin/test-file-restore.sh"
+    user: root
+
+- name: Ensure /var/lib/prometheus is traversable for node_exporter
+  ansible.builtin.file:
+    path: /var/lib/prometheus
+    state: directory
+    mode: '0755'

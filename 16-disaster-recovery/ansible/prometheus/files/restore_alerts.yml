@@ -1,0 +1,19 @@
+groups:
+  - name: restore_test_alerts
+    rules:
+      - alert: RestoreTestFailed
+        expr: restore_test_success == 0
+        for: 1h
+        labels:
+          severity: critical
+        annotations:
+          summary: "Restore test failed on {{ $labels.instance }}"
+          description: "Weekly automated restore test failed. Check /var/log/restore-test.log"
+
+      - alert: NoRecentRestoreTest
+        expr: time() - restore_test_timestamp > 604800
+        labels:
+          severity: warning
+        annotations:
+          summary: "No restore test for 7 days on {{ $labels.instance }}"
+          description: "Automated restore test has not completed successfully in the last 7 days."
