@@ -245,3 +245,13 @@
 
 *   Распределение шлюзов по разным зонам доступности (`ru-central1-a` и `ru-central1-d`) для обхода триальных квот по vCPU/SSD и учёта недоступности `ru-central1-b`.
 *   Настройка `left` vs `leftid` в `strongSwan` для корректной работы **NAT-T (UDP 4500)** поверх облачного 1-to-1 NAT.
+
+### [Lab 19 — Контейнеризация (Docker), Yandex Container Registry и оркестрация в Kubernetes](./19-docker-containers/)
+
+*   Установка **Docker Engine**, настройка зеркал реестров (`daemon.json`), сборка собственных образов из **`Dockerfile`** (Python/Flask) и публикация в **Yandex Container Registry** (`cr.yandex`).
+*   Развёртывание приложений в **Kubernetes** (`Deployment`, `Service`), горизонтальное масштабирование (`kubectl scale`), обновления без простоя (**Rolling Update**) и откаты (**Rollback**).
+
+**Разобранные проблемы:** [troubleshooting](./19-docker-containers/)
+
+*   Настройка `registry-mirrors` в `/etc/docker/daemon.json` для обхода сетевых таймаутов `auth.docker.io`.
+*   Обход триальных дисковых квот Yandex Managed Kubernetes (`>= 30 ГБ` на ноду) через развёртывание локального кластера **Kubernetes (`kind`)** с загрузкой образов `kind load docker-image`.
