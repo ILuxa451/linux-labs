@@ -1,0 +1,6 @@
+---
+- name: Apply baseline OS security hardening
+  hosts: servers
+  become: yes
+  roles:
+    - common-hardening

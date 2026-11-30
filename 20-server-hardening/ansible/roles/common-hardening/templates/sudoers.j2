@@ -1,0 +1,4 @@
+# {{ ansible_managed }}
+{% for cmd in item.commands %}
+{{ item.user }} ALL=(ALL) {{ 'NOPASSWD: ' if item.nopasswd else '' }}{{ cmd }}
+{% endfor %}

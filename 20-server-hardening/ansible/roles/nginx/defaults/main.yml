@@ -1,0 +1,12 @@
+---
+server_name: "secure-lab.local"
+nginx_security_headers:
+  - "X-Frame-Options SAMEORIGIN always"
+  - "X-Content-Type-Options nosniff always"
+  - "X-XSS-Protection '1; mode=block' always"
+  - "Referrer-Policy strict-origin-when-cross-origin always"
+  - "Content-Security-Policy \"default-src 'self'\" always"
+nginx_hide_nginx_version: true
+nginx_limit_req_zone: "$binary_remote_addr zone=one:10m rate=10r/s"
+nginx_client_max_body_size: "1M"
+nginx_client_body_timeout: "10s"

@@ -1,0 +1,65 @@
+---
+# SSH hardening
+ssh_port: 2222
+ssh_permit_root_login: false
+ssh_password_authentication: false
+ssh_pubkey_authentication: true
+ssh_allow_users:
+  - test
+
+# Sudo-правила
+sudo_rules:
+  - user: test
+    commands:
+      - "/usr/bin/systemctl restart nginx"
+      - "/usr/bin/systemctl restart postgresql"
+      - "/usr/bin/journalctl"
+    nopasswd: true
+
+# Firewall
+firewall_enabled: true
+firewall_allowed_tcp_ports:
+  - "{{ ssh_port }}"
+  - 80
+  - 443
+
+# Автообновления безопасности
+automatic_upgrades_enabled: true
+automatic_upgrades_reboot: false
+automatic_upgrades_email: "admin@example.com"
+
+# Аудит (auditd)
+audit_enabled: true
+audit_rules:
+  - path: /etc/passwd
+    permissions: wa
+    key: identity
+  - path: /etc/shadow
+    permissions: wa
+    key: identity
+  - path: /etc/group
+    permissions: wa
+    key: identity
+  - path: /etc/sudoers
+    permissions: wa
+    key: sudoers
+  - path: /etc/sudoers.d/
+    permissions: wa
+    key: sudoers
+  - path: /etc/ssh/sshd_config
+    permissions: wa
+    key: ssh
+
+# Параметры ядра (sysctl)
+sysctl_settings:
+  net.ipv4.conf.all.rp_filter: 1
+  net.ipv4.conf.default.rp_filter: 1
+  net.ipv4.conf.all.accept_redirects: 0
+  net.ipv6.conf.all.accept_redirects: 0
+  net.ipv4.conf.all.send_redirects: 0
+  net.ipv4.tcp_syncookies: 1
+  net.ipv4.tcp_syn_retries: 2
+  net.ipv4.tcp_synack_retries: 2
+  net.ipv4.ip_forward: 0
+  net.ipv6.conf.all.forwarding: 0
+  net.ipv4.icmp_ignore_bogus_error_responses: 1

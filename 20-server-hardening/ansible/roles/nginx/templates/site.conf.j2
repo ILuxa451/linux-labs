@@ -1,0 +1,50 @@
+# {{ ansible_managed }}
+# Secure site configuration for {{ server_name }}
+
+limit_req_zone {{ nginx_limit_req_zone }};
+
+server {
+    listen 80;
+    server_name {{ server_name }};
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl http2;
+    server_name {{ server_name }};
+
+    server_tokens off;
+
+{% for header in nginx_security_headers %}
+    add_header {{ header }};
+{% endfor %}
+
+    limit_req zone=one burst=20 nodelay;
+    limit_req_status 429;
+
+    client_max_body_size {{ nginx_client_max_body_size }};
+    client_body_timeout {{ nginx_client_body_timeout }};
+
+    ssl_certificate /etc/ssl/certs/{{ server_name }}.crt;
+    ssl_certificate_key /etc/ssl/private/{{ server_name }}.key;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_ciphers HIGH:!aNULL:!MD5;
+    ssl_session_cache shared:SSL:10m;
+    ssl_session_timeout 10m;
+
+    root /var/www/{{ server_name }}/html;
+    index index.html;
+
+    location / {
+        try_files $uri $uri/ =404;
+    }
+
+    location ~ /\. {
+        deny all;
+        access_log off;
+        log_not_found off;
+    }
+
+    access_log /var/log/nginx/{{ server_name }}_access.log;
+    error_log /var/log/nginx/{{ server_name }}_error.log;
+}

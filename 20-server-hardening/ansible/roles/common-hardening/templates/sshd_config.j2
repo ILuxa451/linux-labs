@@ -1,0 +1,33 @@
+# {{ ansible_managed }}
+# Hardened SSH configuration for {{ inventory_hostname }}
+
+Port {{ ssh_port }}
+Protocol 2
+
+# Authentication
+PermitRootLogin {{ 'yes' if ssh_permit_root_login else 'no' }}
+PasswordAuthentication {{ 'yes' if ssh_password_authentication else 'no' }}
+PubkeyAuthentication {{ 'yes' if ssh_pubkey_authentication else 'no' }}
+
+{% if ssh_allow_users | default([]) | length > 0 %}
+AllowUsers {{ ssh_allow_users | join(' ') }}
+{% endif %}
+
+# Security
+MaxAuthTries 3
+MaxSessions 10
+LoginGraceTime 30
+PermitEmptyPasswords no
+KbdInteractiveAuthentication no
+UsePAM yes
+
+# Logging
+SyslogFacility AUTH
+LogLevel INFO
+
+# Timeouts
+ClientAliveInterval 300
+ClientAliveCountMax 2
+
+# Subsystem
+Subsystem sftp /usr/lib/openssh/sftp-server -f AUTHPRIV -l INFO

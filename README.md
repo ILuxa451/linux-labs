@@ -255,3 +255,13 @@
 
 *   Настройка `registry-mirrors` в `/etc/docker/daemon.json` для обхода сетевых таймаутов `auth.docker.io`.
 *   Обход триальных дисковых квот Yandex Managed Kubernetes (`>= 30 ГБ` на ноду) через развёртывание локального кластера **Kubernetes (`kind`)** с загрузкой образов `kind load docker-image`.
+
+### [Lab 20 — Информационная безопасность, OS Hardening, Ansible Security as Code и сканирование уязвимостей (Lynis, Trivy)](./20-server-hardening/)
+
+*   Реализация модели **Defence in Depth** и **Principle of Least Privilege**: аудит **SSH**, **UFW**, **`unattended-upgrades`**, настройка системного аудита **`auditd`** и сетевых параметров ядра **`sysctl`**.
+*   Разработка ролей Ansible **`common-hardening`**, **`nginx`** и **`security-scan`** (Security as Code), сканирование хостов (**`Lynis`**) и контейнеров (**`Trivy`**) на уязвимости **CVE**, настройка защищённого веб-сервера **Nginx** (`TLS 1.2/1.3`, security headers, `rate limiting`).
+
+**Разобранные проблемы:** [troubleshooting](./20-server-hardening/)
+
+*   Оптимизация правил `auditd` для предотвращения каскадной записи логов при чтении `/var/log/auth.log`.
+*   Параметризация конфигураций безопасности и соблюдение практик **OPSEC** при ведении публичной документации.

@@ -1,0 +1,9 @@
+---
+- name: Weekly security scan of our servers
+  hosts: servers
+  become: yes
+  roles:
+    - role: security-scan
+      vars:
+        scan_type: weekly
+      tags: scan

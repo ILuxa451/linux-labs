@@ -1,0 +1,28 @@
+---
+- name: Install UFW
+  package:
+    name: ufw
+    state: present
+  when: ansible_os_family == "Debian" and firewall_enabled
+
+- name: Set default UFW policies
+  community.general.ufw:
+    direction: "{{ item.direction }}"
+    policy: "{{ item.policy }}"
+  loop:
+    - { direction: incoming, policy: deny }
+    - { direction: outgoing, policy: allow }
+  when: ansible_os_family == "Debian" and firewall_enabled
+
+- name: Allow TCP ports in UFW
+  community.general.ufw:
+    rule: allow
+    port: "{{ item }}"
+    proto: tcp
+  loop: "{{ firewall_allowed_tcp_ports | default([]) }}"
+  when: ansible_os_family == "Debian" and firewall_enabled
+
+- name: Enable UFW
+  community.general.ufw:
+    state: enabled
+  when: ansible_os_family == "Debian" and firewall_enabled

@@ -1,0 +1,26 @@
+---
+- name: Create users
+  user:
+    name: "{{ item.name }}"
+    groups: "{{ item.groups | join(',') }}"
+    shell: "{{ item.shell }}"
+    create_home: yes
+    state: present
+  loop: "{{ users | default([]) }}"
+
+- name: Deploy SSH keys for users
+  authorized_key:
+    user: "{{ item.0.name }}"
+    key: "{{ item.1 }}"
+    state: present
+  loop: "{{ users | default([]) | subelements('ssh_keys', skip_missing=True) }}"
+
+- name: Configure sudo rules
+  template:
+    src: sudoers.j2
+    dest: "/etc/sudoers.d/{{ item.user }}"
+    owner: root
+    group: root
+    mode: '0440'
+    validate: 'visudo -cf %s'
+  loop: "{{ sudo_rules | default([]) }}"

@@ -1,0 +1,16 @@
+---
+- name: Install auditd
+  package:
+    name: auditd
+    state: present
+  when: audit_enabled
+
+- name: Deploy audit rules
+  template:
+    src: audit.rules.j2
+    dest: /etc/audit/rules.d/custom.rules
+    owner: root
+    group: root
+    mode: '0640'
+  notify: restart auditd
+  when: audit_enabled

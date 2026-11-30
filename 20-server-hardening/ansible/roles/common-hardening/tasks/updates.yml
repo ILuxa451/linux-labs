@@ -1,0 +1,31 @@
+---
+- name: Install unattended-upgrades
+  package:
+    name: unattended-upgrades
+    state: present
+  when: automatic_upgrades_enabled
+
+- name: Deploy unattended-upgrades configuration
+  template:
+    src: 50unattended-upgrades.j2
+    dest: /etc/apt/apt.conf.d/50unattended-upgrades
+    owner: root
+    group: root
+    mode: '0644'
+  when: automatic_upgrades_enabled
+
+- name: Enable automatic package list updates
+  lineinfile:
+    path: /etc/apt/apt.conf.d/20auto-upgrades
+    regexp: '^APT::Periodic::Update-Package-Lists'
+    line: 'APT::Periodic::Update-Package-Lists "1";'
+    create: yes
+  when: automatic_upgrades_enabled
+
+- name: Enable automatic security upgrades
+  lineinfile:
+    path: /etc/apt/apt.conf.d/20auto-upgrades
+    regexp: '^APT::Periodic::Unattended-Upgrade'
+    line: 'APT::Periodic::Unattended-Upgrade "1";'
+    create: yes
+  when: automatic_upgrades_enabled

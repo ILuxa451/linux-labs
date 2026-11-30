@@ -1,0 +1,18 @@
+stages:
+  - test
+  - security
+
+container_scanning:
+  stage: test
+  image: aquasec/trivy:latest
+  script:
+    - trivy image --severity HIGH,CRITICAL --exit-code 1 --no-progress $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
+  only:
+    - main
+
+weekly_scan:
+  stage: security
+  script:
+    - ansible-playbook -i ansible/inventory.ini ansible/security_scan.yml --tags scan
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule"' # Расписание в GitLab: "0 2 * * 0" (воскресенье в 02:00)

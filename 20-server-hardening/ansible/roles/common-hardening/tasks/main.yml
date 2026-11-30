@@ -1,0 +1,24 @@
+---
+- name: Configure users and sudo
+  include_tasks: users.yml
+  tags: [users]
+
+- name: Configure SSH hardening
+  include_tasks: ssh.yml
+  tags: [ssh]
+
+- name: Configure Firewall (UFW)
+  include_tasks: firewall.yml
+  tags: [firewall]
+
+- name: Configure automatic security upgrades
+  include_tasks: updates.yml
+  tags: [updates]
+
+- name: Configure Linux Audit (auditd)
+  include_tasks: audit.yml
+  tags: [audit]
+
+- name: Configure Kernel security parameters (sysctl)
+  include_tasks: kernel.yml
+  tags: [kernel]

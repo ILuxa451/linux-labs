@@ -1,0 +1,40 @@
+---
+- name: Install Nginx and OpenSSL
+  package:
+    name:
+      - nginx
+      - openssl
+    state: present
+
+- name: Create web root directory
+  file:
+    path: "/var/www/{{ server_name }}/html"
+    state: directory
+    owner: www-data
+    group: www-data
+    mode: '0755'
+
+- name: Generate self-signed SSL certificate
+  command: >
+    openssl req -x509 -nodes -days 365 -newkey rsa:2048
+    -keyout /etc/ssl/private/{{ server_name }}.key
+    -out /etc/ssl/certs/{{ server_name }}.crt
+    -subj "/CN={{ server_name }}"
+  args:
+    creates: "/etc/ssl/certs/{{ server_name }}.crt"
+
+- name: Deploy hardened Nginx site configuration
+  template:
+    src: site.conf.j2
+    dest: "/etc/nginx/sites-available/{{ server_name }}.conf"
+    owner: root
+    group: root
+    mode: '0644'
+  notify: reload nginx
+
+- name: Enable hardened Nginx site
+  file:
+    src: "/etc/nginx/sites-available/{{ server_name }}.conf"
+    dest: "/etc/nginx/sites-enabled/{{ server_name }}.conf"
+    state: link
+  notify: reload nginx
