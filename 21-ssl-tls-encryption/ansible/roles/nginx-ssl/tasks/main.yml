@@ -1,0 +1,8 @@
+---
+- name: Run certbot tasks
+  include_tasks: certbot.yml
+  tags: [certbot]
+
+- name: Configure nginx SSL
+  include_tasks: configure.yml
+  tags: [configure]

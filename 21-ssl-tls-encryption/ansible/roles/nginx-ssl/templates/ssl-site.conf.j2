@@ -1,0 +1,76 @@
+# {{ ansible_managed }}
+# SSL configuration for {{ ssl_domains | join(', ') }}
+
+{% if rate_limit_admin_enabled %}
+limit_req_zone $binary_remote_addr zone={{ rate_limit_admin_zone }}:10m rate={{ rate_limit_admin_rate }};
+{% endif %}
+
+server {
+    listen 80;
+    server_name {{ ssl_domains | join(' ') }};
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl http2;
+    server_name {{ ssl_domains | join(' ') }};
+
+    server_tokens off;
+
+    ssl_certificate /etc/letsencrypt/live/{{ ssl_domains[0] }}/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/{{ ssl_domains[0] }}/privkey.pem;
+
+    ssl_protocols {{ ssl_protocols }};
+    ssl_ciphers {{ ssl_ciphers }};
+    ssl_prefer_server_ciphers {{ 'on' if ssl_prefer_server_ciphers else 'off' }};
+    ssl_session_cache {{ ssl_session_cache }};
+    ssl_session_timeout {{ ssl_session_timeout }};
+    ssl_session_tickets {{ 'on' if ssl_session_tickets else 'off' }};
+
+    # HSTS
+    add_header Strict-Transport-Security "max-age={{ hsts_max_age }}{% if hsts_include_subdomains %}; includeSubDomains{% endif %}{% if hsts_preload %}; preload{% endif %}" always;
+
+    # Security headers
+{% for header, value in security_headers.items() %}
+    add_header {{ header }} "{{ value }}" always;
+{% endfor %}
+
+    add_header Content-Security-Policy "{{ csp_policy }}" always;
+
+    root /var/www/{{ ssl_domains[0] }}/html;
+    index index.html;
+
+    location / {
+        try_files $uri $uri/ =404;
+    }
+
+{% if rate_limit_admin_enabled %}
+    location /admin/ {
+        limit_req zone={{ rate_limit_admin_zone }} burst={{ rate_limit_admin_burst }} nodelay;
+        limit_req_status 429;
+        try_files $uri $uri/ =404;
+    }
+{% endif %}
+
+{% if cors_enabled %}
+    location /api/ {
+        add_header 'Access-Control-Allow-Origin' '{{ cors_allowed_origin }}' always;
+        add_header 'Access-Control-Allow-Methods' '{{ cors_allowed_methods }}' always;
+        add_header 'Access-Control-Allow-Headers' '{{ cors_allowed_headers }}' always;
+        add_header 'Access-Control-Expose-Headers' 'Content-Length,Content-Range' always;
+        if ($request_method = 'OPTIONS') {
+            add_header 'Access-Control-Max-Age' 1728000;
+            add_header 'Content-Type' 'text/plain; charset=utf-8';
+            add_header 'Content-Length' 0;
+            return 204;
+        }
+        return 200 '{"status":"ok"}';
+    }
+{% endif %}
+
+    location ~ /\. {
+        deny all;
+        access_log off;
+        log_not_found off;
+    }
+}

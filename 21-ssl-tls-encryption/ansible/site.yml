@@ -1,0 +1,15 @@
+---
+- name: Apply SSL configuration to web servers
+  hosts: webservers
+  become: yes
+  roles:
+    - role: nginx-ssl
+      vars:
+        ssl_domains:
+          - example.com
+          - www.example.com
+        ssl_email: admin@example.com
+        rate_limit_admin_enabled: true
+        cors_enabled: true
+        cors_allowed_origin: "https://frontend.example.com"
+      tags: nginx-ssl

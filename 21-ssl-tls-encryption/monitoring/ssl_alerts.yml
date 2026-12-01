@@ -1,0 +1,11 @@
+groups:
+  - name: ssl_certificates
+    rules:
+      - alert: SSLCertificateExpiring
+        expr: probe_ssl_earliest_cert_expiry - time() < 604800
+        for: 1h
+        labels:
+          severity: warning
+        annotations:
+          summary: "SSL certificate for {{ $labels.instance }} expires in less than 7 days"
+          description: "Certificate on {{ $labels.instance }} will expire in less than 7 days ({{ $value | humanizeDuration }})."

@@ -1,0 +1,40 @@
+---
+ssl_domains:
+  - example.com
+  - www.example.com
+
+ssl_email: admin@example.com
+
+# Настройки TLS
+ssl_protocols: "TLSv1.2 TLSv1.3"
+ssl_ciphers: "ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305:DHE-RSA-AES128-GCM-SHA256:DHE-RSA-AES256-GCM-SHA384"
+ssl_prefer_server_ciphers: false
+ssl_session_cache: "shared:SSL:10m"
+ssl_session_timeout: "10m"
+ssl_session_tickets: false
+
+# HSTS (HTTP Strict Transport Security)
+hsts_max_age: 63072000
+hsts_include_subdomains: true
+hsts_preload: true
+
+# Заголовки безопасности
+security_headers:
+  X-Frame-Options: "SAMEORIGIN"
+  X-Content-Type-Options: "nosniff"
+  X-XSS-Protection: "1; mode=block"
+  Referrer-Policy: "strict-origin-when-cross-origin"
+
+csp_policy: "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline';"
+
+# Rate limiting для /admin/
+rate_limit_admin_enabled: true
+rate_limit_admin_zone: "admin_limit"
+rate_limit_admin_rate: "5r/m"
+rate_limit_admin_burst: 10
+
+# CORS для /api/
+cors_enabled: false
+cors_allowed_origin: "https://frontend.example.com"
+cors_allowed_methods: "GET, POST, OPTIONS"
+cors_allowed_headers: "DNT,User-Agent,X-Requested-With,If-Modified-Since,Cache-Control,Content-Type,Range,Authorization"

@@ -1,0 +1,27 @@
+---
+- name: Ensure nginx is installed
+  package:
+    name: nginx
+    state: present
+
+- name: Deploy SSL site configuration
+  template:
+    src: ssl-site.conf.j2
+    dest: "/etc/nginx/sites-available/{{ ssl_domains[0] }}.conf"
+    owner: root
+    group: root
+    mode: '0644'
+  notify: reload nginx
+
+- name: Enable SSL site
+  file:
+    src: "/etc/nginx/sites-available/{{ ssl_domains[0] }}.conf"
+    dest: "/etc/nginx/sites-enabled/{{ ssl_domains[0] }}.conf"
+    state: link
+  notify: reload nginx
+
+- name: Disable default site
+  file:
+    path: /etc/nginx/sites-enabled/default
+    state: absent
+  notify: reload nginx

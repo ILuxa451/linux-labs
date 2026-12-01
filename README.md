@@ -265,3 +265,13 @@
 
 *   Оптимизация правил `auditd` для предотвращения каскадной записи логов при чтении `/var/log/auth.log`.
 *   Параметризация конфигураций безопасности и соблюдение практик **OPSEC** при ведении публичной документации.
+
+### [Lab 21 — Шифрование трафика (SSL/TLS), Let's Encrypt, HSTS, CORS и автоматизация HTTPS через Ansible](./21-ssl-tls-encryption/)
+
+*   Разработка роли Ansible **`nginx-ssl`** для выпуска и автопродления сертификатов **Let's Encrypt (`certbot`)**, настройки **TLSv1.2/TLSv1.3**, заголовков **HSTS**, **CSP**, **CORS** и защиты `/admin/` через **Rate Limiting**.
+*   Интеграция проверки сертификатов (`openssl s_client`) в **CI/CD** и мониторинга истечения срока их действия (`probe_ssl_earliest_cert_expiry`) в **Prometheus / Alertmanager**.
+
+**Разобранные проблемы:** [troubleshooting](./21-ssl-tls-encryption/)
+
+*   Замена внешнего вызова SSL Labs API в CI/CD на автономную проверку срока действия сертификатов через `openssl x509 -checkend`.
+*   Адаптация директивы `http2 on;` под актуальные версии Nginx 1.25+.
