@@ -11,6 +11,17 @@
 Систематизировать практические навыки и документировать решения
 реальных проблем, с которыми сталкиваюсь при настройке.
 
+## 🏁 Статус проекта
+✅ **Блок Linux-администрирования и DevOps-инфраструктуры полностью завершён.**
+
+Выполнена **21 практическая лабораторная работа** по следующим направлениям:
+* **Базовое администрирование Linux:** управление пользователями и правами (`sudoers`), дисками и файловыми системами (`LVM`, `NFS`, `Samba`), службами (`systemd`), сетевыми сервисами (`Nginx`, `Reverse Proxy`, `DNS/DHCP`) и баш-скриптингом.
+* **Автоматизация и IaC:** управление конфигурациями с помощью **Ansible** (инвентари, плейбуки, роли, шаблоны `Jinja2`, шифрование секретов `Ansible Vault`).
+* **Наблюдаемость и алертинг (Observability):** сбор метрик и логов с помощью **Prometheus**, **Node Exporter**, **Blackbox Exporter**, **VictoriaMetrics**, **ELK Stack (Elasticsearch, Logstash, Kibana)**, визуализация в **Grafana** и маршрутизация уведомлений через **Alertmanager** (включая интеграцию с Telegram).
+* **Надёжность, БД и резервное копирование:** администрирование **PostgreSQL** (`WAL`, `PITR`), инкрементальные и дедуплицированные бэкапы (**BorgBackup**, **Restic**) с выгрузкой в объектное хранилище **S3** (Yandex Object Storage) по политике **GFS**.
+* **Облака и контейнеризация:** работа в **Yandex Cloud** (`VPC`, `NAT-шлюз`, `Preemptible VM`, `Container Registry`), гибридные сети (**Site-to-Site IPsec VPN**), упаковка приложений в **Docker** (`Dockerfile`) и оркестрация в **Kubernetes** (`Deployment`, `Service`, масштабирование, `Rolling Update` и `Rollback`).
+* **Информационная безопасность (Hardening & DevSecOps):** усиление защиты ОС (`SSH`, `UFW`, `unattended-upgrades`, `auditd`, `sysctl`), сканирование уязвимостей (**Lynis**, **Trivy**), автоматизация `Security as Code` через Ansible и настройка **HTTPS (`TLSv1.2/1.3`, Let's Encrypt, HSTS, CORS, Rate Limiting)**
+
 ## Лабораторные
 
 ### [Lab 01 — Базовая настройка сервера](./01-server-basics/)
